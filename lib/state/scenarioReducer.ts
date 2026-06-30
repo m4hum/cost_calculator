@@ -1,6 +1,6 @@
 import { GSC_COUNT } from "@/lib/engine/constants";
 import { emptyScenario } from "@/lib/engine/scenarios";
-import type { CocomoCostDriverKey, CocomoMode, FpaComponent, Scenario, Technique } from "@/lib/engine/types";
+import type { CocomoCategory, CocomoCostDriverKey, CocomoMode, FpaComponent, Scenario, Technique } from "@/lib/engine/types";
 
 export type Action =
   | { type: "SET_NAME"; value: string }
@@ -16,6 +16,7 @@ export type Action =
   // COCOMO
   | { type: "SET_KLOC"; value: number }
   | { type: "SET_COCOMO_MODE"; mode: CocomoMode }
+  | { type: "SET_COCOMO_CATEGORY"; category: CocomoCategory }
   | { type: "SET_COST_DRIVER"; key: CocomoCostDriverKey; value: number }
   // shared cost
   | { type: "SET_AVERAGE_SALARY"; value: number }
@@ -56,6 +57,8 @@ export function scenarioReducer(state: Scenario, action: Action): Scenario {
       return { ...state, kloc: action.value };
     case "SET_COCOMO_MODE":
       return { ...state, cocomoMode: action.mode };
+    case "SET_COCOMO_CATEGORY":
+      return { ...state, cocomoCategory: action.category };
     case "SET_COST_DRIVER":
       return {
         ...state,

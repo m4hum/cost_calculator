@@ -17,10 +17,11 @@ export function emptyScenario(): Scenario {
     // COCOMO
     kloc: 0,
     cocomoMode: "basic",
+    cocomoCategory: "organic",
     costDrivers: { ...DEFAULT_COST_DRIVERS },
 
     // shared cost
-    averageSalary: 3000,
+    averageSalary: 0,
     contingencyPct: 20,
   };
 }

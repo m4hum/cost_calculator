@@ -29,7 +29,8 @@ export default function HomePage() {
         <div className="card p-5">
           <h2 className="font-semibold text-qm-ink">2. Enter COCOMO inputs</h2>
           <p className="mt-2 text-sm text-slate-600">
-            Choose Easy/Basic or Intermediate, then enter KLOC, salary, and any Intermediate cost drivers.
+            Pick the project category (Organic, Semi-Detached or Embedded) and the Basic or Intermediate variant, then
+            enter KLOC, salary, and any Intermediate cost drivers.
           </p>
         </div>
         <div className="card p-5">

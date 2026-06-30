@@ -50,7 +50,13 @@ describe("Route A - FPA estimate", () => {
 });
 
 describe("Route B - COCOMO estimate", () => {
-  const scenario = { ...emptyScenario(), technique: "cocomo" as const, kloc: 10, cocomoMode: "basic" as const };
+  const scenario = {
+    ...emptyScenario(),
+    technique: "cocomo" as const,
+    kloc: 10,
+    cocomoMode: "basic" as const,
+    averageSalary: 50,
+  };
   const r = estimateCocomo(scenario);
 
   it("basic effort E = 2.4 x 10^1.05 person-months", () => {
@@ -61,27 +67,49 @@ describe("Route B - COCOMO estimate", () => {
     expect(r.scheduleMonths).toBeCloseTo(2.5 * Math.pow(r.effortPersonMonths, 0.38), 4);
   });
 
-  it("people required = effort / development time", () => {
-    expect(r.peopleRequired).toBeCloseTo(r.effortPersonMonths / r.scheduleMonths, 4);
+  it("people required = effort / development time, rounded UP to whole people", () => {
+    expect(r.peopleRequired).toBe(Math.ceil(r.effortPersonMonths / r.scheduleMonths));
+    expect(Number.isInteger(r.peopleRequired)).toBe(true);
   });
 
   it("cost = people required x average salary", () => {
     expect(r.finalCost).toBeCloseTo(r.peopleRequired * scenario.averageSalary, 4);
   });
 
-  it("intermediate mode applies Effort Adjustment Factor from cost drivers", () => {
+  it("basic mode defaults to Organic coefficients (a=2.4, b=1.05)", () => {
+    expect(r.category).toBe("organic");
+    expect(r.a).toBe(2.4);
+    expect(r.b).toBe(1.05);
+  });
+
+  it("intermediate Organic uses a=3.2, b=1.05 and applies the EAF", () => {
     const intermediate = estimateCocomo({
       ...scenario,
       cocomoMode: "intermediate",
       costDrivers: { ...scenario.costDrivers, reliability: 1.1, complexity: 1.2 },
     });
 
+    expect(intermediate.category).toBe("organic");
+    expect(intermediate.a).toBe(3.2);
+    expect(intermediate.b).toBe(1.05);
     expect(intermediate.eaf).toBeCloseTo(1.32, 4);
-    expect(intermediate.effortPersonMonths).toBeCloseTo(3.0 * Math.pow(10, 1.12) * 1.32, 4);
+    expect(intermediate.effortPersonMonths).toBeCloseTo(3.2 * Math.pow(10, 1.05) * 1.32, 4);
+  });
+
+  it("category changes the coefficients (semi-detached and embedded, basic)", () => {
+    const semi = estimateCocomo({ ...scenario, cocomoCategory: "semiDetached" });
+    expect(semi.a).toBe(3.0);
+    expect(semi.b).toBe(1.12);
+    expect(semi.effortPersonMonths).toBeCloseTo(3.0 * Math.pow(10, 1.12), 4);
+
+    const embedded = estimateCocomo({ ...scenario, cocomoCategory: "embedded" });
+    expect(embedded.a).toBe(3.6);
+    expect(embedded.b).toBe(1.2);
+    expect(embedded.effortPersonMonths).toBeCloseTo(3.6 * Math.pow(10, 1.2), 4);
   });
 
   it("cocomoBasic helper matches", () => {
-    const h = cocomoBasic(10, "basic");
+    const h = cocomoBasic(10, "basic", "organic");
     expect(h.effortPersonMonths).toBeCloseTo(r.effortPersonMonths, 6);
   });
 
@@ -124,8 +152,13 @@ describe("Validation", () => {
     expect(techniqueErrors(s).some((x) => x.field === "kloc")).toBe(true);
   });
 
-  it("COCOMO passes with a valid KLOC", () => {
-    const s = { ...emptyScenario(), technique: "cocomo" as const, kloc: 10 };
+  it("COCOMO passes with a valid KLOC and salary", () => {
+    const s = { ...emptyScenario(), technique: "cocomo" as const, kloc: 10, averageSalary: 50 };
     expect(techniqueErrors(s)).toHaveLength(0);
+  });
+
+  it("COCOMO flags a missing salary (default is 0)", () => {
+    const s = { ...emptyScenario(), technique: "cocomo" as const, kloc: 10 };
+    expect(techniqueErrors(s).some((x) => x.field === "averageSalary")).toBe(true);
   });
 });

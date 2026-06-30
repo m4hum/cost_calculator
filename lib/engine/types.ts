@@ -1,6 +1,8 @@
 export type FpType = "EI" | "EO" | "EQ" | "ILF" | "EIF";
 export type Complexity = "low" | "avg" | "high";
 export type CocomoMode = "basic" | "intermediate";
+// The three COCOMO project classes. They change the a, b, c, d coefficients.
+export type CocomoCategory = "organic" | "semiDetached" | "embedded";
 export type CocomoCostDriverKey =
   | "reliability"
   | "database"
@@ -38,6 +40,7 @@ export interface Scenario {
   // --- COCOMO route inputs ---
   kloc: number; // thousands of lines of code, entered directly
   cocomoMode: CocomoMode;
+  cocomoCategory: CocomoCategory; // organic / semi-detached / embedded
   costDrivers: Record<CocomoCostDriverKey, number>; // multipliers used for intermediate EAF
 
   // --- shared cost inputs ---
@@ -72,6 +75,7 @@ export interface CocomoResult {
   technique: "cocomo";
   kloc: number;
   mode: CocomoMode;
+  category: CocomoCategory;
   a: number;
   b: number;
   c: number;

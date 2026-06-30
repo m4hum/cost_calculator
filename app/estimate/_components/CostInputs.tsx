@@ -27,9 +27,6 @@ export function CostInputs({ scenario, dispatch, errors }: Props) {
         invalid={hasError(errors, "averageSalary")}
         onChange={(value) => dispatch({ type: "SET_AVERAGE_SALARY", value })}
       />
-      <p className="mt-1 text-xs text-slate-500">
-        Used as the slide formula states: cost = people required x average salary.
-      </p>
     </div>
   );
 }

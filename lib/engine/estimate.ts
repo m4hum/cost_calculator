@@ -43,15 +43,19 @@ export function estimateFpa(scenario: Scenario): FpaResult {
 // --- Route B: COCOMO ---
 // KLOC (entered directly) -> effort + development time -> people -> cost.
 export function estimateCocomo(scenario: Scenario): CocomoResult {
-  const out = cocomoBasic(scenario.kloc, scenario.cocomoMode, scenario.costDrivers);
+  const category = scenario.cocomoCategory ?? "organic";
+  const out = cocomoBasic(scenario.kloc, scenario.cocomoMode, category, scenario.costDrivers);
+  // Cost follows the module slide formula: cost = people required x average salary.
+  // People are already rounded up to whole staff, keeping the displayed chain exact.
   const finalCost = out.peopleRequired * Math.max(0, scenario.averageSalary);
 
-  const { a, b, c, d } = COCOMO_COEFFICIENTS[scenario.cocomoMode];
+  const { a, b, c, d } = COCOMO_COEFFICIENTS[scenario.cocomoMode][category];
 
   return {
     technique: "cocomo",
     kloc: Math.max(0, scenario.kloc),
     mode: scenario.cocomoMode,
+    category,
     a,
     b,
     c,

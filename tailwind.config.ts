@@ -6,22 +6,23 @@ const config: Config = {
     extend: {
       colors: {
         qm: {
-          navy: "#263238",
-          ink: "#17201f",
-          mist: "#f6f8f7",
-          line: "#d8e0dd",
-          accent: "#0f766e",
+          ink: "#1e293b", // slate-800, primary text
+          mist: "#f4f6f8", // cool page background
+          line: "#e2e8f0", // slate-200 borders
+          accent: "#0f766e", // teal-700 primary
           warn: "#b45309",
           ok: "#15803d",
-          soft: "#e7f3f1",
+          soft: "#e2efec", // soft teal tint for active surfaces
           clay: "#9a5b44",
         },
       },
       fontFamily: {
-        sans: ["Aptos", "Inter", "Segoe UI Variable", "Segoe UI", "Roboto", "Helvetica", "Arial", "sans-serif"],
-        mono: ["Cascadia Mono", "SFMono-Regular", "Consolas", "Liberation Mono", "monospace"],
-        // Distinct typewriter face used only for worked calculations.
-        calc: ['"Courier New"', "Courier", "Lucida Console", "monospace"],
+        sans: ["var(--font-sans)", "Inter", "Segoe UI Variable", "Segoe UI", "Roboto", "Helvetica", "Arial", "sans-serif"],
+        // Serif display face for headings.
+        display: ["var(--font-display)", "Georgia", "Cambria", "Times New Roman", "serif"],
+        mono: ["var(--font-mono)", "SFMono-Regular", "Consolas", "Liberation Mono", "monospace"],
+        // Monospace face used for worked calculations.
+        calc: ["var(--font-mono)", "SFMono-Regular", "Consolas", "Liberation Mono", "monospace"],
       },
     },
   },

@@ -1,5 +1,6 @@
-import type { CocomoCostDriverKey, Complexity, CocomoMode, FpType, Technique } from "./types";
+import type { CocomoCategory, CocomoCostDriverKey, Complexity, CocomoMode, FpType } from "./types";
 
+// Function-point weights, still used by the FPA engine (estimate dispatcher + tests).
 export const FP_WEIGHTS: Record<FpType, Record<Complexity, number>> = {
   EI: { low: 3, avg: 4, high: 6 },
   EO: { low: 4, avg: 5, high: 7 },
@@ -8,30 +9,77 @@ export const FP_WEIGHTS: Record<FpType, Record<Complexity, number>> = {
   EIF: { low: 5, avg: 7, high: 10 },
 };
 
-export const FP_TYPE_LABELS: Record<FpType, string> = {
-  EI: "External Input",
-  EO: "External Output",
-  EQ: "External Inquiry",
-  ILF: "Internal Logical File",
-  EIF: "External Interface File",
-};
+export interface CocomoCoefficients {
+  a: number;
+  b: number;
+  c: number;
+  d: number;
+}
 
-export const FP_TYPE_DESCRIPTIONS: Record<FpType, string> = {
-  EI: "An action that enters or changes data, such as placing an order or creating an account.",
-  EO: "Processed or derived data sent out, such as a sales report or a computed summary.",
-  EQ: "A simple retrieve and display with no real processing, such as a search or a status lookup.",
-  ILF: "Data the system stores and maintains itself, such as a product catalogue.",
-  EIF: "Data owned by another system that this one only references, such as an inventory feed.",
-};
-
-export const COCOMO_COEFFICIENTS: Record<CocomoMode, { a: number; b: number; c: number; d: number }> = {
-  basic: { a: 2.4, b: 1.05, c: 2.5, d: 0.38 },
-  intermediate: { a: 3.0, b: 1.12, c: 2.5, d: 0.35 },
+// COCOMO coefficients, keyed first by model variant (basic / intermediate),
+// then by project class (organic / semi-detached / embedded). Values are the
+// standard COCOMO 81 tables (see GeeksforGeeks COCOMO article). Effort
+// E = a * KLOC^b (* EAF for intermediate); time Tdev = c * E^d.
+export const COCOMO_COEFFICIENTS: Record<CocomoMode, Record<CocomoCategory, CocomoCoefficients>> = {
+  basic: {
+    organic: { a: 2.4, b: 1.05, c: 2.5, d: 0.38 },
+    semiDetached: { a: 3.0, b: 1.12, c: 2.5, d: 0.35 },
+    embedded: { a: 3.6, b: 1.2, c: 2.5, d: 0.32 },
+  },
+  intermediate: {
+    organic: { a: 3.2, b: 1.05, c: 2.5, d: 0.38 },
+    semiDetached: { a: 3.0, b: 1.12, c: 2.5, d: 0.35 },
+    embedded: { a: 2.8, b: 1.2, c: 2.5, d: 0.32 },
+  },
 };
 
 export const COCOMO_MODE_LABELS: Record<CocomoMode, string> = {
-  basic: "Easy project (Basic COCOMO)",
-  intermediate: "Intermediate project",
+  basic: "Basic COCOMO",
+  intermediate: "Intermediate COCOMO",
+};
+
+export const COCOMO_MODE_DESCRIPTIONS: Record<CocomoMode, string> = {
+  basic:
+    "Effort and time from code size alone (E = a × KLOC^b). Quick rough estimate that ignores team, tooling and product factors.",
+  intermediate:
+    "Basic COCOMO refined by 15 cost drivers, multiplied together into an Effort Adjustment Factor (EAF) that scales the effort up or down.",
+};
+
+// The three project classes, with the KLOC ranges and descriptions from the
+// COCOMO model. Shown to the user so they can pick the right class.
+export const COCOMO_CATEGORIES: {
+  key: CocomoCategory;
+  label: string;
+  klocRange: string;
+  description: string;
+}[] = [
+  {
+    key: "organic",
+    label: "Organic",
+    klocRange: "2 – 50 KLOC",
+    description:
+      "A small, experienced team working on a well-understood problem they have solved before, with few rigid constraints. Example: a simple inventory or payroll system.",
+  },
+  {
+    key: "semiDetached",
+    label: "Semi-Detached",
+    klocRange: "50 – 300 KLOC",
+    description:
+      "A medium-sized project and team with mixed experience, sitting between organic and embedded. Some requirements are unfamiliar. Example: a database system, a compiler, or a new transaction processor.",
+  },
+  {
+    key: "embedded",
+    label: "Embedded",
+    klocRange: "300+ KLOC",
+    description:
+      "A large, complex project with tight hardware, software and regulatory constraints that demands the most creativity and experience. Example: real-time flight control or large banking infrastructure.",
+  },
+];
+
+export const COCOMO_CATEGORY_LABELS: Record<CocomoCategory, string> = {
+  organic: "Organic",
+  semiDetached: "Semi-Detached",
+  embedded: "Embedded",
 };
 
 export const COCOMO_COST_DRIVERS: { key: CocomoCostDriverKey; label: string; hint: string }[] = [
@@ -56,19 +104,8 @@ export const DEFAULT_COST_DRIVERS: Record<CocomoCostDriverKey, number> = {
   tools: 1,
 };
 
-// Metadata for the estimation routes.
-export const TECHNIQUE_META: Record<
-  Technique,
-  { name: string; tagline: string; bestWhen: string; formula: string; outputs: string }
-> = {
-  fpa: {
-    name: "Function Point Analysis",
-    tagline: "Size from what the system does",
-    bestWhen:
-      "Best when you can list the system's features but have not written any code yet. It measures functionality rather than lines of code, so it does not depend on the language.",
-    formula: "UFP to VAF to AFP to effort to cost",
-    outputs: "Size in function points, effort and cost",
-  },
+// Metadata for the COCOMO route (the only technique surfaced in the app).
+export const TECHNIQUE_META = {
   cocomo: {
     name: "COCOMO",
     tagline: "Effort and time from code size",
@@ -98,20 +135,3 @@ export const GSC_LABELS = [
 ] as const;
 
 export const GSC_COUNT = GSC_LABELS.length;
-
-export const GSC_DESCRIPTIONS: Record<(typeof GSC_LABELS)[number], string> = {
-  "Data communication": "How much of the system relies on data being moved between components or sites?",
-  "Distributed data processing": "Is processing spread across multiple servers, services or sites?",
-  "Performance": "Are there strict response-time or throughput requirements?",
-  "Heavily used configuration": "Will the system run on hardware that is already under pressure?",
-  "Transaction rate": "How high is the expected volume of transactions per second/day?",
-  "On-line data entry": "How much data is entered live by users vs imported in batches?",
-  "Complex processing": "How much specialised logic (rules, maths, security, audit) does the system need?",
-  "Reusability": "Is the code expected to be reused across other systems?",
-  "Installation ease": "How smooth must installation and conversion be?",
-  "Operational ease": "How automated do start-up, back-up and recovery need to be?",
-  "Facilitate change": "How easy must it be for users to change rules, queries, reports?",
-  "Multiple sites": "Will it be installed at many sites with varying environments?",
-};
-
-export const DEFAULT_HOURS_PER_PM = 152;

@@ -8,8 +8,16 @@
 
 html,
 body {
-  background: #f6f8f7;
-  color: #17201f;
+  background: #f4f6f8;
+  color: #1e293b;
+}
+
+/* Headings use the serif display face for a more considered, mature tone. */
+h1,
+h2,
+h3 {
+  font-family: var(--font-display), Georgia, Cambria, "Times New Roman", serif;
+  letter-spacing: -0.01em;
 }
 
 @layer components {
