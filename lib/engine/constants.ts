@@ -82,15 +82,130 @@ export const COCOMO_CATEGORY_LABELS: Record<CocomoCategory, string> = {
   embedded: "Embedded",
 };
 
-export const COCOMO_COST_DRIVERS: { key: CocomoCostDriverKey; label: string; hint: string }[] = [
-  { key: "reliability", label: "Required reliability", hint: "How damaging would a failure be?" },
-  { key: "database", label: "Database size", hint: "How large is the stored data compared with the code?" },
-  { key: "complexity", label: "Product complexity", hint: "How much complex logic, processing or control is needed?" },
-  { key: "performance", label: "Performance constraint", hint: "How strict are speed or memory limits?" },
-  { key: "analystCapability", label: "Analyst capability", hint: "How experienced are the analysts?" },
-  { key: "programmerCapability", label: "Programmer capability", hint: "How experienced are the developers?" },
-  { key: "experience", label: "Application experience", hint: "How familiar is the team with this type of system?" },
-  { key: "tools", label: "Software tools", hint: "How strong are the tools, automation and environment?" },
+export type CocomoCostDriverGroup = "Product attributes" | "Hardware attributes" | "Personnel attributes" | "Project attributes";
+export type CocomoRating = "veryLow" | "low" | "nominal" | "high" | "veryHigh" | "extraHigh";
+
+export const COCOMO_RATINGS: { key: CocomoRating; label: string }[] = [
+  { key: "veryLow", label: "Very Low" },
+  { key: "low", label: "Low" },
+  { key: "nominal", label: "Nominal" },
+  { key: "high", label: "High" },
+  { key: "veryHigh", label: "Very High" },
+  { key: "extraHigh", label: "Extra High" },
+];
+
+export const COCOMO_COST_DRIVERS: {
+  key: CocomoCostDriverKey;
+  label: string;
+  hint: string;
+  group: CocomoCostDriverGroup;
+  ratings: Partial<Record<CocomoRating, number>>;
+}[] = [
+  {
+    key: "reliability",
+    label: "Required software reliability",
+    hint: "How damaging would a software failure be?",
+    group: "Product attributes",
+    ratings: { veryLow: 0.75, low: 0.88, nominal: 1, high: 1.15, veryHigh: 1.4 },
+  },
+  {
+    key: "database",
+    label: "Size of application database",
+    hint: "How large is the stored data compared with the program size?",
+    group: "Product attributes",
+    ratings: { low: 0.94, nominal: 1, high: 1.08, veryHigh: 1.16 },
+  },
+  {
+    key: "complexity",
+    label: "Complexity of the product",
+    hint: "How much complex logic, control, processing or interface work is needed?",
+    group: "Product attributes",
+    ratings: { veryLow: 0.7, low: 0.85, nominal: 1, high: 1.15, veryHigh: 1.3, extraHigh: 1.65 },
+  },
+  {
+    key: "performance",
+    label: "Run-time performance constraints",
+    hint: "How strict are the run-time performance constraints?",
+    group: "Hardware attributes",
+    ratings: { nominal: 1, high: 1.11, veryHigh: 1.3, extraHigh: 1.66 },
+  },
+  {
+    key: "storage",
+    label: "Memory constraints",
+    hint: "How strict are the main storage or memory constraints?",
+    group: "Hardware attributes",
+    ratings: { nominal: 1, high: 1.06, veryHigh: 1.21, extraHigh: 1.56 },
+  },
+  {
+    key: "virtualMachineVolatility",
+    label: "Volatility of the virtual machine environment",
+    hint: "How often does the target hardware or software environment change?",
+    group: "Hardware attributes",
+    ratings: { low: 0.87, nominal: 1, high: 1.15, veryHigh: 1.3 },
+  },
+  {
+    key: "turnaround",
+    label: "Required turnaround time",
+    hint: "How tight is the required computer turnaround time?",
+    group: "Hardware attributes",
+    ratings: { low: 0.87, nominal: 1, high: 1.07, veryHigh: 1.15 },
+  },
+  {
+    key: "analystCapability",
+    label: "Analyst capability",
+    hint: "How capable and experienced are the analysts?",
+    group: "Personnel attributes",
+    ratings: { veryLow: 1.46, low: 1.19, nominal: 1, high: 0.86, veryHigh: 0.71 },
+  },
+  {
+    key: "applicationExperience",
+    label: "Applications experience",
+    hint: "How familiar is the team with this type of application?",
+    group: "Personnel attributes",
+    ratings: { veryLow: 1.29, low: 1.13, nominal: 1, high: 0.91, veryHigh: 0.82 },
+  },
+  {
+    key: "programmerCapability",
+    label: "Software engineer capability",
+    hint: "How capable and experienced are the developers?",
+    group: "Personnel attributes",
+    ratings: { veryLow: 1.42, low: 1.17, nominal: 1, high: 0.86, veryHigh: 0.7 },
+  },
+  {
+    key: "virtualMachineExperience",
+    label: "Virtual machine experience",
+    hint: "How experienced is the team with the target machine environment?",
+    group: "Personnel attributes",
+    ratings: { veryLow: 1.21, low: 1.1, nominal: 1, high: 0.9 },
+  },
+  {
+    key: "languageExperience",
+    label: "Programming language experience",
+    hint: "How experienced is the team with the programming language?",
+    group: "Personnel attributes",
+    ratings: { veryLow: 1.14, low: 1.07, nominal: 1, high: 0.95 },
+  },
+  {
+    key: "modernPractices",
+    label: "Application of software engineering methods",
+    hint: "How mature are the development methods and practices?",
+    group: "Project attributes",
+    ratings: { veryLow: 1.24, low: 1.1, nominal: 1, high: 0.91, veryHigh: 0.82 },
+  },
+  {
+    key: "tools",
+    label: "Use of software tools",
+    hint: "How strong are the tools, automation and environment?",
+    group: "Project attributes",
+    ratings: { veryLow: 1.24, low: 1.1, nominal: 1, high: 0.91, veryHigh: 0.83 },
+  },
+  {
+    key: "schedule",
+    label: "Required development schedule",
+    hint: "How compressed or extended is the required schedule?",
+    group: "Project attributes",
+    ratings: { veryLow: 1.23, low: 1.08, nominal: 1, high: 1.04, veryHigh: 1.1 },
+  },
 ];
 
 export const DEFAULT_COST_DRIVERS: Record<CocomoCostDriverKey, number> = {
@@ -98,10 +213,17 @@ export const DEFAULT_COST_DRIVERS: Record<CocomoCostDriverKey, number> = {
   database: 1,
   complexity: 1,
   performance: 1,
+  storage: 1,
+  virtualMachineVolatility: 1,
+  turnaround: 1,
   analystCapability: 1,
+  applicationExperience: 1,
   programmerCapability: 1,
-  experience: 1,
+  virtualMachineExperience: 1,
+  languageExperience: 1,
+  modernPractices: 1,
   tools: 1,
+  schedule: 1,
 };
 
 // Metadata for the COCOMO route (the only technique surfaced in the app).

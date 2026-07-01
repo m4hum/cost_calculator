@@ -8,10 +8,17 @@ export type CocomoCostDriverKey =
   | "database"
   | "complexity"
   | "performance"
+  | "storage"
+  | "virtualMachineVolatility"
+  | "turnaround"
   | "analystCapability"
+  | "applicationExperience"
   | "programmerCapability"
-  | "experience"
-  | "tools";
+  | "virtualMachineExperience"
+  | "languageExperience"
+  | "modernPractices"
+  | "tools"
+  | "schedule";
 
 // The estimation techniques. Each is a self-contained route; the user
 // picks exactly one. They are NOT chained together.

@@ -16,7 +16,7 @@ export function CostInputs({ scenario, dispatch, errors }: Props) {
   return (
     <div>
       <label htmlFor="averageSalary" className="label">
-        Average salary
+        Average monthly salary
       </label>
       <NumberField
         id="averageSalary"
